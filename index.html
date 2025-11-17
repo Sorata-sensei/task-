@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager - Aplikasi Pencatatan Tugas</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Google Fonts - Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Anime.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #D4A574 0%, #C8956E 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+        }
+
+        .header {
+            text-align: center;
+            color: #fff;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header h1 {
+            font-weight: 700;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-weight: 300;
+            font-size: 1.1rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 25px;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%);
+            color: white;
+            border-radius: 15px 15px 0 0 !important;
+            padding: 20px;
+            font-weight: 600;
+            font-size: 1.2rem;
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: #6B5544;
+            margin-bottom: 8px;
+        }
+
+        .form-control,
+        .form-control:focus {
+            border: 2px solid #D4A574;
+            border-radius: 10px;
+            padding: 12px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .form-control:focus {
+            box-shadow: 0 0 0 0.2rem rgba(212, 165, 116, 0.25);
+            border-color: #A0826D;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(135deg, #A0826D 0%, #8B6F47 100%);
+        }
+
+        .task-item {
+            background: white;
+            border: 2px solid #E8D5C4;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .task-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(139, 111, 71, 0.2);
+        }
+
+        .task-item.completed {
+            background: #F5EDE4;
+            opacity: 0.8;
+        }
+
+        .task-item.completed .task-title {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .task-title {
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: #6B5544;
+            margin-bottom: 10px;
+        }
+
+        .task-description {
+            color: #8B7355;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 8px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-complete {
+            background: #7FB069;
+            color: white;
+        }
+
+        .btn-complete:hover {
+            background: #6A9B57;
+            transform: scale(1.05);
+        }
+
+        .btn-edit {
+            background: #F4A261;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #E8944F;
+            transform: scale(1.05);
+        }
+
+        .btn-delete {
+            background: #E76F51;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #D35E43;
+            transform: scale(1.05);
+        }
+
+        .btn-uncomplete {
+            background: #9B59B6;
+            color: white;
+        }
+
+        .btn-uncomplete:hover {
+            background: #8E44AD;
+            transform: scale(1.05);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #8B7355;
+        }
+
+        .empty-state img {
+            width: 150px;
+            opacity: 0.6;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .task-status {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #7FB069;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .task-item.completed .task-status {
+            background: #95A5A6;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .task-actions {
+                flex-direction: column;
+            }
+
+            .btn-action {
+                width: 100%;
+            }
+        }
+
+        /* Modal Custom Styling */
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #8B6F47 0%, #A0826D 100%);
+            color: white;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .modal-footer {
+            border-top: 2px solid #E8D5C4;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📝 Task Manager</h1>
+            <p>Kelola tugas kuliahmu dengan mudah dan terorganisir</p>
+        </div>
+
+        <!-- Form Tambah Tugas -->
+        <div class="card">
+            <div class="card-header">
+                ➕ Tambah Tugas Baru
+            </div>
+            <div class="card-body p-4">
+                <form id="taskForm">
+                    <div class="mb-3">
+                        <label for="taskTitle" class="form-label">Judul Tugas</label>
+                        <input type="text" class="form-control" id="taskTitle"
+                            placeholder="Contoh: Tugas Algoritma Pemrograman" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="taskDescription" class="form-label">Deskripsi Tugas</label>
+                        <textarea class="form-control" id="taskDescription" rows="4"
+                            placeholder="Jelaskan detail tugas..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-add">Simpan Tugas</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Daftar Tugas -->
+        <div class="card">
+            <div class="card-header">
+                📋 Daftar Tugas
+            </div>
+            <div class="card-body p-4" id="taskList">
+                <div class="empty-state">
+                    <h3>Belum Ada Tugas</h3>
+                    <p>Mulai tambahkan tugas pertamamu!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Edit Tugas -->
+    <div class="modal fade" id="editModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">✏️ Edit Tugas</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editForm">
+                        <input type="hidden" id="editTaskId">
+                        <div class="mb-3">
+                            <label for="editTaskTitle" class="form-label">Judul Tugas</label>
+                            <input type="text" class="form-control" id="editTaskTitle" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editTaskDescription" class="form-label">Deskripsi Tugas</label>
+                            <textarea class="form-control" id="editTaskDescription" rows="4" required></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-add" onclick="saveEdit()">Simpan Perubahan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Inisialisasi
+        let tasks = [];
+        let editModal;
+
+        // Load tasks dari localStorage saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            loadTasks();
+            editModal = new bootstrap.Modal(document.getElementById('editModal'));
+
+            // Animasi header
+            anime({
+                targets: '.header',
+                translateY: [-50, 0],
+                opacity: [0, 1],
+                duration: 1000,
+                easing: 'easeOutExpo'
+            });
+
+            // Animasi card
+            anime({
+                targets: '.card',
+                translateY: [30, 0],
+                opacity: [0, 1],
+                duration: 1000,
+                delay: anime.stagger(200),
+                easing: 'easeOutExpo'
+            });
+        });
+
+        // Load tasks dari localStorage
+        function loadTasks() {
+            const savedTasks = localStorage.getItem('tasks');
+            if (savedTasks) {
+                tasks = JSON.parse(savedTasks);
+                renderTasks();
+            }
+        }
+
+        // Save tasks ke localStorage
+        function saveTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        // Handle form submit
+        document.getElementById('taskForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const title = document.getElementById('taskTitle').value;
+            const description = document.getElementById('taskDescription').value;
+
+            const newTask = {
+                id: Date.now(),
+                title: title,
+                description: description,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+
+            tasks.unshift(newTask);
+            saveTasks();
+            renderTasks();
+
+            // Reset form
+            document.getElementById('taskForm').reset();
+
+            // Animasi success
+            anime({
+                targets: '.btn-add',
+                scale: [1, 1.1, 1],
+                duration: 500,
+                easing: 'easeInOutQuad'
+            });
+        });
+
+        // Render tasks
+        function renderTasks() {
+            const taskList = document.getElementById('taskList');
+
+            if (tasks.length === 0) {
+                taskList.innerHTML = `
+                    <div class="empty-state">
+                        <h3>Belum Ada Tugas</h3>
+                        <p>Mulai tambahkan tugas pertamamu!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            taskList.innerHTML = '';
+
+            tasks.forEach((task, index) => {
+                const taskElement = document.createElement('div');
+                taskElement.className = `task-item ${task.completed ? 'completed' : ''}`;
+                taskElement.innerHTML = `
+                    <span class="task-status">${task.completed ? 'Selesai' : 'Aktif'}</span>
+                    <div class="task-title">${task.title}</div>
+                    <div class="task-description">${task.description}</div>
+                    <div class="task-actions">
+                        ${!task.completed ?
+                        `<button class="btn-action btn-complete" onclick="toggleComplete(${task.id})">✓ Tandai Selesai</button>` :
+                        `<button class="btn-action btn-uncomplete" onclick="toggleComplete(${task.id})">↺ Tandai Aktif</button>`
+                    }
+                        <button class="btn-action btn-edit" onclick="editTask(${task.id})">✏️ Edit</button>
+                        <button class="btn-action btn-delete" onclick="deleteTask(${task.id})">🗑️ Hapus</button>
+                    </div>
+                `;
+
+                taskList.appendChild(taskElement);
+
+                // Animasi masuk
+                anime({
+                    targets: taskElement,
+                    translateX: [-50, 0],
+                    opacity: [0, 1],
+                    duration: 600,
+                    delay: index * 100,
+                    easing: 'easeOutExpo'
+                });
+            });
+        }
+
+        // Toggle complete status
+        function toggleComplete(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        // Edit task
+        function editTask(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                document.getElementById('editTaskId').value = task.id;
+                document.getElementById('editTaskTitle').value = task.title;
+                document.getElementById('editTaskDescription').value = task.description;
+                editModal.show();
+            }
+        }
+
+        // Save edit
+        function saveEdit() {
+            const id = parseInt(document.getElementById('editTaskId').value);
+            const title = document.getElementById('editTaskTitle').value;
+            const description = document.getElementById('editTaskDescription').value;
+
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.title = title;
+                task.description = description;
+                saveTasks();
+                renderTasks();
+                editModal.hide();
+            }
+        }
+
+        // Delete task
+        function deleteTask(id) {
+            if (confirm('Apakah Anda yakin ingin menghapus tugas ini?')) {
+                const taskElement = document.querySelector(`[onclick="deleteTask(${id})"]`).closest('.task-item');
+
+                // Animasi hapus
+                anime({
+                    targets: taskElement,
+                    translateX: [0, 100],
+                    opacity: [1, 0],
+                    duration: 500,
+                    easing: 'easeInExpo',
+                    complete: () => {
+                        tasks = tasks.filter(t => t.id !== id);
+                        saveTasks();
+                        renderTasks();
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+
+</html>
